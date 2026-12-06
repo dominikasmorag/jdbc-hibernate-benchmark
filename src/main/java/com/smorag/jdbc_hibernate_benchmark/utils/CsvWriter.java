@@ -8,7 +8,7 @@ import java.io.IOException;
 
 public class CsvWriter {
     private final String fileName;
-    private static final String REPORTS_PATH = "D:\\Studia\\jdbc-hibernate-benchmark\\jdbc-hibernate-benchmark\\jdbc-hibernate-benchmark\\reports\\";
+    private static final String REPORTS_PATH = "D:\\Studia\\jdbc-hibernate-benchmark\\jdbc-hibernate-benchmark\\jdbc-hibernate-benchmark\\benchmark-results\\reports\\";
 
     public CsvWriter(String fileName) {
         this.fileName = fileName;
