@@ -34,7 +34,7 @@ public class JdbcOrderBenchmark extends JdbcBaseBenchmark {
     public void saveAll(List<Order> orderList, int iterationQuantity, boolean measureTime) {
         if(measureTime) {
             String method = "INSERT";
-            System.out.println("=====================\nJDBC\n=====================\nEntity: " + ENTITY_NAME + "\nIteration quantity: " + iterationQuantity + "\nList size: " + orderList.size() + "\nMethod: " + method + "\n----------------------");
+            System.out.println("\nJDBC\nEntity: " + ENTITY_NAME + "\nIteration quantity: " + iterationQuantity + "\nList size: " + orderList.size() + "\nMethod: " + method + "\n----------------------");
             csvWriter.initColumnNames(COLUMN_NAMES);
             }
             for (int i = 0; i < iterationQuantity; i++) {
@@ -63,7 +63,7 @@ public class JdbcOrderBenchmark extends JdbcBaseBenchmark {
         List<Order> ordersFromDb = new ArrayList<>();
         if(measureTime) {
             String method = "SELECT";
-            System.out.println("=====================\nJDBC\n=====================\nEntity: " + ENTITY_NAME + "\nIteration quantity: " + iterationQuantity + "\nList size: " + orderList.size() + "\nMethod: " + method + "\n----------------------");
+            System.out.println("\nJDBC\nEntity: " + ENTITY_NAME + "\nIteration quantity: " + iterationQuantity + "\nList size: " + orderList.size() + "\nMethod: " + method + "\n----------------------");
             csvWriter.initColumnNames(COLUMN_NAMES);
         }
         for (int i = 0; i < iterationQuantity; i++) {
