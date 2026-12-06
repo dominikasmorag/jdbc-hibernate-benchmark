@@ -4,12 +4,15 @@ import com.smorag.jdbc_hibernate_benchmark.benchmark.hibernate.HibernateOrderBen
 import com.smorag.jdbc_hibernate_benchmark.benchmark.hibernate.HibernateUserBenchmark;
 import com.smorag.jdbc_hibernate_benchmark.benchmark.jdbc.JdbcOrderBenchmark;
 import com.smorag.jdbc_hibernate_benchmark.benchmark.jdbc.JdbcUserBenchmark;
+import com.smorag.jdbc_hibernate_benchmark.utils.BenchmarkResultCollector;
 import com.smorag.jdbc_hibernate_benchmark.utils.DatabaseCleaner;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.hibernate.Version;
 
 import javax.sql.DataSource;
+import java.sql.SQLException;
 
 @SpringBootApplication
 public class JdbcHibernateBenchmarkApplication implements CommandLineRunner {
@@ -18,6 +21,7 @@ public class JdbcHibernateBenchmarkApplication implements CommandLineRunner {
 	private final JdbcUserBenchmark jdbcUserBenchmark;
 	private final HibernateOrderBenchmark hibernateOrderBenchmark;
 	private final JdbcOrderBenchmark jdbcOrderBenchmark;
+	private final BenchmarkResultCollector resultCollector;
 	DataSource dataSource;
 
 	public JdbcHibernateBenchmarkApplication(
@@ -25,12 +29,14 @@ public class JdbcHibernateBenchmarkApplication implements CommandLineRunner {
 			JdbcUserBenchmark jdbcUserBenchmark,
 			HibernateOrderBenchmark hibernateOrderBenchmark,
 			JdbcOrderBenchmark jdbcOrderBenchmark,
-			DataSource dataSource) {
+			DataSource dataSource,
+			BenchmarkResultCollector resultCollector) {
 		this.hibernateUserBenchmark = hibernateUserBenchmark;
 		this.jdbcUserBenchmark = jdbcUserBenchmark;
 		this.hibernateOrderBenchmark = hibernateOrderBenchmark;
 		this.jdbcOrderBenchmark = jdbcOrderBenchmark;
 		this.dataSource = dataSource;
+		this.resultCollector = resultCollector;
 	}
 
 	public static void main(String[] args) {
@@ -40,12 +46,11 @@ public class JdbcHibernateBenchmarkApplication implements CommandLineRunner {
 
 	@Override
 	public void run(String... args) {
+        DatabaseCleaner.clearDatabase(dataSource);
+		BenchmarkRunner benchmarkRunner = new BenchmarkRunner(resultCollector);
 
-		DatabaseCleaner.clearDatabase(dataSource);
-		BenchmarkRunner benchmarkRunner = new BenchmarkRunner();
-
-		benchmarkRunner.startUserBenchmark(jdbcUserBenchmark, hibernateUserBenchmark, 30);
-		benchmarkRunner.startOrderBenchmark(jdbcOrderBenchmark, hibernateOrderBenchmark, 30);
+		benchmarkRunner.startUserBenchmark(jdbcUserBenchmark, hibernateUserBenchmark, 30, resultCollector);
+//		benchmarkRunner.startOrderBenchmark(jdbcOrderBenchmark, hibernateOrderBenchmark, 30, resultCollector);
 
 	}
 
