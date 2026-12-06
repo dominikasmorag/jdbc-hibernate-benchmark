@@ -8,79 +8,70 @@ import org.jfree.data.category.DefaultCategoryDataset;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
-// wykres z wieksza iloscia danych
-// opis wykorzystanych narzedzi
 public class BenchmarkChartGenerator {
 
     private static final String CHART_DIR = "benchmark-results/charts";
 
-
     /**
-     * Generates chart
+     * Generates chart based on list of benchmark results
      *
-     * @param framework name of used framework for file name
-     * @param entity entity name for file name
-     * @param operation used method for file name
-     * @param records size of records in benchmark
-     * @param times times saved after each iteration in benchmark method
+     * @param results List of BenchmarkResult objects
      */
-    public static void generate(
-            String framework,
-            String entity,
-            String operation,
-            int records,
-            List<Long> times
-    ) throws IOException {
+    public static void generateAll(List<BenchmarkResult> results) throws IOException {
+        System.out.println("GENERATE CHART");
+        Map<String, List<BenchmarkResult>> map = new LinkedHashMap<>();
+
+        for (BenchmarkResult r : results) {
+            String key = r.getEntity() + "|" + r.getOperation();
+
+            map.computeIfAbsent(key, k -> new ArrayList<>()).add(r);
+        }
+
+        System.out.println("Results count: " + results.size());
+        System.out.println("<Map> count: " + map.size());
+
+        File dir = new File(CHART_DIR);
+        System.out.println("dir name: " + dir.getName());
+
+
+        if(!dir.exists() && !dir.mkdirs()) {
+            throw new IOException("Can nott create the directory");
+        }
+
+        for (List<BenchmarkResult> group : map.values()) {
+            generateOperationChart(group, dir);
+        }
+    }
+
+    private static void generateOperationChart(List<BenchmarkResult> results, File dir) throws IOException {
+        BenchmarkResult r1 = results.get(0);
+        System.out.println("Results size: " + results.size());
+        System.out.println("generateOperationChart");
+
         DefaultCategoryDataset dataset = new DefaultCategoryDataset();
 
-        for (int i = 0; i < times.size(); i++) {
-            dataset.addValue(
-                    times.get(i),
-                    framework,
-                    String.valueOf(i + 1)
-            );
+        for (BenchmarkResult r : results) {
+            String series = String.format("%s -%dk", r.getFramework(), r.getRecords() / 1000);
+            List<Long> times = r.getTimes();
+
+            for (int i = 0; i < times.size(); i++) {
+                dataset.addValue(times.get(i), series, String.valueOf(i+1));
+            }
         }
 
-        String title = String.format(
-                "%s - %s - %s -%d records",
-                framework,
-                entity,
-                operation,
-                records
+        String title = String.format("%s - %s", r1.getOperation(), r1.getEntity());
+
+        JFreeChart chart = ChartFactory.createBarChart(
+                title, "Iteration", "Time [ms]", dataset, PlotOrientation.VERTICAL, true, true, false
         );
 
-        JFreeChart chart = ChartFactory.createLineChart(
-                title,
-                "Iteration",
-                "Time [ms]",
-                dataset,
-                PlotOrientation.VERTICAL,
-                true,
-                true,
-                true
-        );
+        String filename = String.format("%s_%s.png", r1.getOperation().toLowerCase(),r1.getEntity().toLowerCase());
 
-        File directory = new File(CHART_DIR);
-
-        if (!directory.exists()) {
-            directory.mkdirs();
-        }
-
-        String fileName = String.format(
-                "%s_%s_%s_%d.png",
-                framework.toLowerCase(),
-                entity.toLowerCase(),
-                operation.toLowerCase(),
-                records
-        );
-
-        ChartUtilities.saveChartAsJPEG(
-                new File(directory, fileName),
-                chart,
-                1200,
-                700
-        );
+        ChartUtilities.saveChartAsPNG(new File(dir, filename), chart, 1200, 700);
     }
 }

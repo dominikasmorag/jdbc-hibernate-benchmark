@@ -39,7 +39,7 @@ public class UserJdbcRepository {
             }
             connection.commit();
         } catch (SQLException ex) {
-            ex.printStackTrace();
+            throw new RuntimeException("Failed to save users", ex);
         }
         return null;
     }
